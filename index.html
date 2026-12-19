@@ -3,326 +3,77 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>🦸‍♂️ Мстители: Киногид + Просмотр</title>
+<title>🦸‍♂️ Мстители: Киногид</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body {
-    font-family: 'Segoe UI', Arial, sans-serif;
-    background: #0b0d17;
-    color: #e8e8f0;
-    padding: 20px;
-    line-height: 1.6;
-  }
-  header {
-    text-align: center;
-    padding: 30px 15px;
-    background: linear-gradient(135deg, #1a1f3a, #2a0a0a);
-    border-radius: 16px;
-    margin-bottom: 25px;
-    border: 1px solid #333a5c;
-  }
-  header h1 { font-size: 2em; color: #ffd700; text-shadow: 0 0 15px rgba(255,215,0,.4); }
+  body { font-family: 'Segoe UI', Arial, sans-serif; background: #0b0d17; color: #e8e8f0; padding: 20px; line-height: 1.6; }
+  header { text-align: center; padding: 30px 15px; background: linear-gradient(135deg, #1a1f3a, #2a0a0a); border-radius: 16px; margin-bottom: 25px; border: 1px solid #333a5c; }
+  header h1 { font-size: 2em; color: #ffd700; }
   header p { color: #9aa0c0; margin-top: 8px; }
 
-  /* ===== ВЫБОР ФИЛЬМА ===== */
-  .selector-bar {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    align-items: center;
-    background: #141829;
-    border: 1px solid #2a3155;
-    border-radius: 14px;
-    padding: 15px;
-    margin-bottom: 20px;
-  }
+  .sync-status { text-align: center; font-size: .85em; color: #8a90b8; margin-bottom: 15px; padding: 8px; background: #141829; border-radius: 8px; }
+  .sync-status.ok { color: #4ade80; }
+  .sync-status.err { color: #ff6b6b; }
+
+  .selector-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; background: #141829; border: 1px solid #2a3155; border-radius: 14px; padding: 15px; margin-bottom: 20px; }
   .selector-bar label { color: #9aa0c0; font-size: .9em; }
-  .selector-bar select {
-    background: #1e2440;
-    color: #e8e8f0;
-    border: 1px solid #3a4370;
-    padding: 10px 14px;
-    border-radius: 10px;
-    font-size: .95em;
-    cursor: pointer;
-    flex: 1;
-    min-width: 200px;
-  }
-  .selector-bar select:focus { outline: none; border-color: #ffd700; }
-  .btn-watch {
-    background: linear-gradient(135deg, #ffd700, #ff8c00);
-    color: #0b0d17;
-    border: none;
-    padding: 10px 22px;
-    border-radius: 10px;
-    font-weight: bold;
-    cursor: pointer;
-    font-size: .95em;
-    transition: .2s;
-  }
+  .selector-bar select { background: #1e2440; color: #e8e8f0; border: 1px solid #3a4370; padding: 10px 14px; border-radius: 10px; font-size: .95em; cursor: pointer; flex: 1; min-width: 200px; }
+  .btn-watch { background: linear-gradient(135deg, #ffd700, #ff8c00); color: #0b0d17; border: none; padding: 10px 22px; border-radius: 10px; font-weight: bold; cursor: pointer; }
   .btn-watch:hover { transform: translateY(-2px); box-shadow: 0 0 15px rgba(255,215,0,.5); }
 
-  /* ===== ПЛЕЕР ===== */
-  .player-section {
-    background: #141829;
-    border: 1px solid #2a3155;
-    border-radius: 16px;
-    padding: 20px;
-    margin-bottom: 25px;
-    display: none;
-  }
-  .player-section.active { display: block; animation: fade .3s; }
-  @keyframes fade { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; } }
-
-  .player-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 10px;
-    margin-bottom: 15px;
-  }
+  .player-section { background: #141829; border: 1px solid #2a3155; border-radius: 16px; padding: 20px; margin-bottom: 25px; display: none; }
+  .player-section.active { display: block; }
+  .player-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 15px; }
   .player-title { font-size: 1.3em; color: #ffd700; font-weight: bold; }
-  .player-close {
-    background: #2a0a0a;
-    color: #ff6b6b;
-    border: 1px solid #5a1a1a;
-    padding: 6px 14px;
-    border-radius: 8px;
-    cursor: pointer;
-    font-size: .85em;
-  }
-  .player-close:hover { background: #3a1010; }
-
-  .player-wrap {
-    display: grid;
-    grid-template-columns: 220px 1fr;
-    gap: 20px;
-    align-items: start;
-  }
+  .player-close { background: #2a0a0a; color: #ff6b6b; border: 1px solid #5a1a1a; padding: 6px 14px; border-radius: 8px; cursor: pointer; }
+  .player-wrap { display: grid; grid-template-columns: 220px 1fr; gap: 20px; }
   @media (max-width: 700px) { .player-wrap { grid-template-columns: 1fr; } }
-
-  .poster {
-    width: 100%;
-    aspect-ratio: 2/3;
-    background: #1e2440;
-    border-radius: 12px;
-    overflow: hidden;
-    border: 2px solid #3a4370;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 3em;
-  }
-  .poster img { width: 100%; height: 100%; object-fit: cover; }
-
-  .video-container {
-    background: #000;
-    border-radius: 12px;
-    overflow: hidden;
-    aspect-ratio: 16/9;
-    border: 2px solid #3a4370;
-  }
-  .video-container video {
-    width: 100%; height: 100%; display: block;
-  }
-  .video-placeholder {
-    width: 100%; height: 100%;
-    display: flex; flex-direction: column;
-    align-items: center; justify-content: center;
-    color: #666; text-align: center; padding: 20px;
-    background: linear-gradient(135deg, #0a0c16, #1a0a0a);
-  }
+  .poster { width: 100%; aspect-ratio: 2/3; background: #1e2440; border-radius: 12px; border: 2px solid #3a4370; display: flex; align-items: center; justify-content: center; font-size: 4em; }
+  .video-container { background: #000; border-radius: 12px; overflow: hidden; aspect-ratio: 16/9; border: 2px solid #3a4370; }
+  .video-container video, .video-container iframe { width: 100%; height: 100%; display: block; border: none; }
+  .video-placeholder { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #666; text-align: center; padding: 20px; background: linear-gradient(135deg, #0a0c16, #1a0a0a); }
   .video-placeholder .icon { font-size: 3em; margin-bottom: 10px; }
-
-  .video-source {
-    margin-top: 12px;
-    display: flex;
-    gap: 8px;
-    flex-wrap: wrap;
-  }
-  .video-source input {
-    flex: 1;
-    min-width: 200px;
-    background: #1e2440;
-    border: 1px solid #3a4370;
-    color: #e8e8f0;
-    padding: 10px 14px;
-    border-radius: 10px;
-    font-size: .9em;
-  }
-  .video-source input:focus { outline: none; border-color: #ffd700; }
-  .video-source button {
-    background: #4a9eff;
-    color: #fff;
-    border: none;
-    padding: 10px 18px;
-    border-radius: 10px;
-    cursor: pointer;
-    font-weight: bold;
-  }
-  .video-source button:hover { background: #3a8eef; }
+  .video-source { margin-top: 12px; display: flex; gap: 8px; flex-wrap: wrap; }
+  .video-source input { flex: 1; min-width: 200px; background: #1e2440; border: 1px solid #3a4370; color: #e8e8f0; padding: 10px 14px; border-radius: 10px; }
+  .video-source button { background: #4a9eff; color: #fff; border: none; padding: 10px 18px; border-radius: 10px; cursor: pointer; font-weight: bold; }
   .hint { color: #8a90b8; font-size: .8em; margin-top: 6px; }
-
   .player-info { margin-top: 15px; }
-  .player-info .summary {
-    background: #0f1322;
-    border-left: 3px solid #4a9eff;
-    padding: 12px 15px;
-    border-radius: 8px;
-    margin-bottom: 12px;
-  }
-  .player-info .facts {
-    background: #1a1608;
-    border-left: 3px solid #ffd700;
-    padding: 12px 15px;
-    border-radius: 8px;
-  }
-  .player-info .facts ul { padding-left: 20px; }
-  .player-info .facts li { margin: 5px 0; font-size: .93em; }
-
-  /* ===== СПИСОК ФИЛЬМОВ ===== */
-  .controls {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    justify-content: center;
-    margin-bottom: 20px;
-  }
-  .controls button {
-    background: #1e2440;
-    color: #e8e8f0;
-    border: 1px solid #3a4370;
-    padding: 10px 18px;
-    border-radius: 10px;
-    cursor: pointer;
-    font-size: .95em;
-    transition: .2s;
-  }
-  .controls button:hover { background: #2c3560; transform: translateY(-2px); }
-  .controls button.active { background: #ffd700; color: #0b0d17; font-weight: bold; }
-
-  .movie {
-    background: #141829;
-    border: 1px solid #2a3155;
-    border-radius: 14px;
-    padding: 20px;
-    margin-bottom: 18px;
-    transition: .25s;
-  }
-  .movie:hover { border-color: #ffd700; box-shadow: 0 0 20px rgba(255,215,0,.15); }
-  .movie.hidden { display: none; }
-
-  .movie-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 10px;
-    cursor: pointer;
-  }
-  .movie-title { font-size: 1.15em; font-weight: bold; color: #fff; }
-  .movie-title .order {
-    background: #ffd700;
-    color: #0b0d17;
-    border-radius: 8px;
-    padding: 2px 9px;
-    margin-right: 10px;
-    font-size: .85em;
-  }
-  .movie-meta { color: #8a90b8; font-size: .85em; margin-top: 4px; }
-  .movie-actions { display: flex; gap: 8px; align-items: center; }
-  .btn-play-card {
-    background: linear-gradient(135deg, #ffd700, #ff8c00);
-    color: #0b0d17;
-    border: none;
-    padding: 8px 16px;
-    border-radius: 10px;
-    font-weight: bold;
-    cursor: pointer;
-    font-size: .85em;
-  }
-  .btn-play-card:hover { transform: translateY(-2px); box-shadow: 0 0 12px rgba(255,215,0,.5); }
-
-  .movie-body { margin-top: 15px; display: none; }
-  .movie.open .movie-body { display: block; animation: fade .3s; }
-
-  .summary {
-    background: #0f1322;
-    border-left: 3px solid #4a9eff;
-    padding: 12px 15px;
-    border-radius: 8px;
-    margin-bottom: 12px;
-  }
-  .facts {
-    background: #1a1608;
-    border-left: 3px solid #ffd700;
-    padding: 12px 15px;
-    border-radius: 8px;
-    margin-bottom: 12px;
-  }
+  .summary { background: #0f1322; border-left: 3px solid #4a9eff; padding: 12px 15px; border-radius: 8px; margin-bottom: 12px; }
+  .facts { background: #1a1608; border-left: 3px solid #ffd700; padding: 12px 15px; border-radius: 8px; }
   .facts ul { padding-left: 20px; }
   .facts li { margin: 5px 0; font-size: .93em; }
 
-  .rating-box {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin-bottom: 12px;
-    flex-wrap: wrap;
-  }
+  .controls { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-bottom: 20px; }
+  .controls button { background: #1e2440; color: #e8e8f0; border: 1px solid #3a4370; padding: 10px 18px; border-radius: 10px; cursor: pointer; }
+  .controls button.active { background: #ffd700; color: #0b0d17; font-weight: bold; }
+
+  .movie { background: #141829; border: 1px solid #2a3155; border-radius: 14px; padding: 20px; margin-bottom: 18px; }
+  .movie:hover { border-color: #ffd700; }
+  .movie.hidden { display: none; }
+  .movie-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; cursor: pointer; }
+  .movie-title { font-size: 1.15em; font-weight: bold; color: #fff; }
+  .movie-title .order { background: #ffd700; color: #0b0d17; border-radius: 8px; padding: 2px 9px; margin-right: 10px; font-size: .85em; }
+  .movie-meta { color: #8a90b8; font-size: .85em; margin-top: 4px; }
+  .btn-play-card { background: linear-gradient(135deg, #ffd700, #ff8c00); color: #0b0d17; border: none; padding: 8px 16px; border-radius: 10px; font-weight: bold; cursor: pointer; font-size: .85em; }
+  .movie-body { margin-top: 15px; display: none; }
+  .movie.open .movie-body { display: block; }
+
+  .rating-box { display: flex; align-items: center; gap: 8px; margin: 12px 0; flex-wrap: wrap; }
   .stars { font-size: 1.6em; cursor: pointer; user-select: none; }
   .star { color: #444a6a; transition: .15s; }
-  .star.active { color: #ffd700; text-shadow: 0 0 8px rgba(255,215,0,.6); }
+  .star.active { color: #ffd700; }
   .star:hover { transform: scale(1.2); }
   .score-label { color: #8a90b8; font-size: .9em; }
 
   .comments-box { background: #0f1322; border-radius: 8px; padding: 12px; }
   .comments-box h4 { font-size: .9em; color: #9aa0c0; margin-bottom: 8px; }
-  .comment-item {
-    background: #1a2038;
-    padding: 8px 12px;
-    border-radius: 8px;
-    margin-bottom: 6px;
-    font-size: .9em;
-    border-left: 2px solid #4a9eff;
-  }
+  .comment-item { background: #1a2038; padding: 8px 12px; border-radius: 8px; margin-bottom: 6px; font-size: .9em; border-left: 2px solid #4a9eff; }
   .comment-item b { color: #4a9eff; }
-  .comment-form {
-    display: flex;
-    gap: 8px;
-    margin-top: 10px;
-    flex-wrap: wrap;
-  }
-  .comment-form input {
-    flex: 1;
-    min-width: 150px;
-    background: #1a2038;
-    border: 1px solid #3a4370;
-    color: #e8e8f0;
-    padding: 8px 12px;
-    border-radius: 8px;
-    font-size: .9em;
-  }
-  .comment-form button {
-    background: #4a9eff;
-    color: #fff;
-    border: none;
-    padding: 8px 16px;
-    border-radius: 8px;
-    cursor: pointer;
-    font-weight: bold;
-  }
-  .comment-form button:hover { background: #3a8eef; }
-  .badge {
-    background: #2a0a0a;
-    color: #ff6b6b;
-    border-radius: 6px;
-    padding: 2px 8px;
-    font-size: .75em;
-    margin-left: 6px;
-    border: 1px solid #5a1a1a;
-  }
+  .comment-form { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .comment-form input { flex: 1; min-width: 150px; background: #1a2038; border: 1px solid #3a4370; color: #e8e8f0; padding: 8px 12px; border-radius: 8px; }
+  .comment-form button { background: #4a9eff; color: #fff; border: none; padding: 8px 16px; border-radius: 8px; cursor: pointer; font-weight: bold; }
+  .badge { background: #2a0a0a; color: #ff6b6b; border-radius: 6px; padding: 2px 8px; font-size: .75em; margin-left: 6px; border: 1px solid #5a1a1a; }
+  .link-badge { background: #0a2a0a; color: #4ade80; border-radius: 6px; padding: 2px 8px; font-size: .75em; margin-left: 6px; border: 1px solid #1a5a1a; }
 </style>
 </head>
 <body>
@@ -332,43 +83,38 @@
   <p>Порядок просмотра • Факты • Пересказы • Оценки • Комментарии • 🎬 Просмотр</p>
 </header>
 
-<!-- ===== ВЫБОР ФИЛЬМА ===== -->
+<div class="sync-status" id="sync-status">Загрузка...</div>
+
 <div class="selector-bar">
   <label>🎬 Выбери фильм:</label>
-  <select id="movie-select">
-    <option value="">— Выберите фильм —</option>
-  </select>
+  <select id="movie-select"><option value="">— Выберите фильм —</option></select>
   <button class="btn-watch" onclick="openPlayerFromSelect()">▶ Смотреть</button>
 </div>
 
-<!-- ===== ПЛЕЕР ===== -->
 <div class="player-section" id="player-section">
   <div class="player-header">
     <div class="player-title" id="player-title">Фильм</div>
     <button class="player-close" onclick="closePlayer()">✕ Закрыть плеер</button>
   </div>
-
   <div class="player-wrap">
     <div class="poster" id="player-poster">🎬</div>
     <div>
       <div class="video-container" id="video-container">
         <div class="video-placeholder">
           <div class="icon">🎥</div>
-          <div>Вставь ссылку на видео ниже и нажми «Загрузить»</div>
+          <div>Плеер загружается...</div>
         </div>
       </div>
-      <div class="video-source">
-        <input type="text" id="video-url" placeholder="Ссылка на видео (.mp4, YouTube, rutube и т.д.)">
+      <div class="video-source" id="video-source-box">
+        <input type="text" id="video-url" placeholder="Ссылка на видео Rutube (или VK/YouTube)">
         <button onclick="loadVideo()">Загрузить</button>
       </div>
-      <div class="hint">💡 Вставь прямую ссылку на .mp4 или embed-ссылку. Фильмы Marvel защищены авторским правом — используй легальные источники.</div>
+      <div class="hint" id="video-hint">💡 Если ссылка уже есть — она загрузится сразу. Если нет — вставь её, и она сохранится для всех пользователей.</div>
     </div>
   </div>
-
   <div class="player-info" id="player-info"></div>
 </div>
 
-<!-- ===== ФИЛЬТРЫ ===== -->
 <div class="controls">
   <button onclick="filterMovies('all')" class="active" id="btn-all">Все</button>
   <button onclick="filterMovies('phase1')" id="btn-phase1">Фаза 1</button>
@@ -381,279 +127,412 @@
 <div id="movie-list"></div>
 
 <script>
-// ============ ДАННЫЕ ФИЛЬМОВ ============
+// ============ НАСТРОЙКА ОБЩЕГО ХРАНИЛИЩА ============
+// Заполни после регистрации на jsonbin.io (см. инструкцию)
+const JSONBIN_CONFIG = {
+  binId: '',        // например: '65abc123def...'
+  masterKey: ''     // например: '$2a$10$...'
+};
+
+// Предустановленные ссылки Rutube (используются если пользователь не задал свою)
+const RUTUBE_EMBEDS = {
+  ironman1: 'https://rutube.ru/play/embed/ef1c8d2cccaccc1b1ef04c1938408b29',
+  avengers1: 'https://rutube.ru/play/embed/1e1a400cf88e86b5db0428747deb59cb',
+  avengers4: 'https://rutube.ru/play/embed/0b02488e57b8dc15c0f4ccf1c6e3ce0a',
+  avengers3: 'https://rutube.ru/play/embed/357b0d291d821ffde0d04529ac79a5df',
+  cap3: 'https://rutube.ru/play/embed/eb3b93d5a6ad524e2e5e1548e959d251',
+  gotg1: 'https://rutube.ru/play/embed/f42c68ccb593a5a27e63e180b70cfd68',
+  thor3: 'https://rutube.ru/play/embed/2b6aea4888b650650a8b9b996c519e78'
+};
+
 const movies = [
-  {
-    id: 'ironman1', phase: 'phase1', order: 1,
-    title: 'Железный человек', year: 2008, runtime: '126 мин',
-    poster: '🦾',
-    summary: 'Гениальный изобретатель и миллиардер Тони Старк попадает в плен к террористам. Создав броню из подручных материалов, он становится Железным человеком и решает исправить свои ошибки. Это фильм, с которого началась вся киновселенная Marvel.',
-    facts: [
-      'Роберт Дауни-младший импровизировал почти все свои реплики.',
-      'Броня Марк I весила около 40 кг и была сделана из настоящего металла.',
-      'Фильм снят за 140 млн долларов, а собрал более 585 млн.'
-    ],
-    rating: 5
-  },
-  {
-    id: 'hulk', phase: 'phase1', order: 2,
-    title: 'Невероятный Халк', year: 2008, runtime: '112 мин',
-    poster: '💚',
-    summary: 'Брюс Бэннер ищет лекарство от своего проклятия — превращения в Халка. Его преследует армия, а на пути появляется Абоминация — монстр, созданный из того же вещества.',
-    facts: [
-      'Эдвард Нортон сам переписал сценарий.',
-      'Это единственный фильм MCU, где Халка играет Нортон (потом его заменил Марк Руффало).'
-    ],
-    rating: 3
-  },
-  {
-    id: 'ironman2', phase: 'phase1', order: 3,
-    title: 'Железный человек 2', year: 2010, runtime: '124 мин',
-    poster: '🦾',
-    summary: 'Тони Старк раскрывает свою личность, но его здоровье ухудшается из-за палладиевого реактора. Появляется Иван Ванко — учёный, жаждущий мести. В фильме впервые появляются Чёрная Вдова и Ник Фьюри.',
-    facts: [
-      'Скарлетт Йоханссон сама выполнила большинство трюков.',
-      'Это первый фильм MCU с участием Ника Фьюри (Сэмюэл Л. Джексон).'
-    ],
-    rating: 4
-  },
-  {
-    id: 'thor1', phase: 'phase1', order: 4,
-    title: 'Тор', year: 2011, runtime: '115 мин',
-    poster: '🔨',
-    summary: 'Бог грома Тор изгнан на Землю за высокомерие. Он должен доказать, что достоин вернуть молот Мьёльнир, пока его брат Локи готовит захват Асгарда.',
-    facts: [
-      'Крис Хемсворт набрал 9 кг мышц для роли.',
-      'Натали Портман играет Джейн Фостер — учёного-астрофизика.',
-      'Локи изначально должен был быть менее харизматичным, но Том Хиддлстон всё изменил.'
-    ],
-    rating: 4
-  },
-  {
-    id: 'cap1', phase: 'phase1', order: 5,
-    title: 'Первый мститель', year: 2011, runtime: '124 мин',
-    poster: '🛡️',
-    summary: 'Стив Роджерс, слабый парень с большим сердцем, становится суперсолдатом и сражается с нацистами во главе с Красным Черепом. Финал фильма переносит его в современность.',
-    facts: [
-      'Крис Эванс подписал контракт на 9 фильмов.',
-      'Сцена с «Я могу так весь день» — импровизация.'
-    ],
-    rating: 4
-  },
-  {
-    id: 'avengers1', phase: 'phase1', order: 6,
-    title: 'Мстители', year: 2012, runtime: '143 мин',
-    poster: '🦸',
-    summary: 'Локи захватывает Тессеракт и собирается поработить Землю. Ник Фьюри собирает команду супергероев: Железного человека, Капитана Америку, Тора, Халка, Чёрную Вдову и Соколиного глаза. Первое масштабное объединение героев.',
-    facts: [
-      'Фильм собрал 1.5 млрд долларов и стал первым супергеройским фильмом с таким кассовым успехом.',
-      'Сцена с шаурмой после титров — импровизация.',
-      'Джосс Уидон переписал сценарий за 3 недели.'
-    ],
-    rating: 5
-  },
-  {
-    id: 'ironman3', phase: 'phase2', order: 7,
-    title: 'Железный человек 3', year: 2013, runtime: '130 мин',
-    poster: '🦾',
-    summary: 'После битвы в Нью-Йорке Тони Старк страдает от панических атак. Террорист Мандарин разрушает его дом, и Тони оказывается один в глуши, без брони. Ему предстоит восстановить себя.',
-    facts: [
-      'Это первый фильм MCU, снятый после «Мстителей».',
-      'Сцена с мальчиком Харли — импровизация.'
-    ],
-    rating: 4
-  },
-  {
-    id: 'thor2', phase: 'phase2', order: 8,
-    title: 'Тор 2: Царство тьмы', year: 2013, runtime: '112 мин',
-    poster: '🔨',
-    summary: 'Тёмный эльф Малекит хочет погрузить вселенную во тьму с помощью Эфира. Тор объединяется с Локи, чтобы остановить его. Фильм знакомит с концепцией Мультивселенной.',
-    facts: [
-      'Самый короткий фильм MCU (112 мин).',
-      'Локи появляется в фильме больше, чем ожидалось.'
-    ],
-    rating: 3
-  },
-  {
-    id: 'cap2', phase: 'phase2', order: 9,
-    title: 'Первый мститель: Другая война', year: 2014, runtime: '136 мин',
-    poster: '🛡️',
-    summary: 'Стив Роджерс узнаёт, что Щ.И.Т. захвачен «Гидрой». Вместе с Чёрной Вдовой и Соколиным глазом он должен остановить проект «Озарение» и победить Зимнего Солдата — своего друга Баки.',
-    facts: [
-      'Это первый фильм MCU, где показана политическая драма.',
-      'Сцена в лифте — одна из лучших экшен-сцен MCU.'
-    ],
-    rating: 5
-  },
-  {
-    id: 'gotg1', phase: 'phase2', order: 10,
-    title: 'Стражи Галактики', year: 2014, runtime: '121 мин',
-    poster: '🌌',
-    summary: 'Питер Квилл (Звёздный Лорд) объединяется с Гаморой, Драксом, Ракетой и Грутом, чтобы не дать злодею Ронану заполучить Сферу с камнем Бесконечности.',
-    facts: [
-      'Грут озвучен Вин Дизелем, который сказал только «Я есть Грут».',
-      'Саундтрек с песнями 70-х стал хитом.'
-    ],
-    rating: 5
-  },
-  {
-    id: 'avengers2', phase: 'phase2', order: 11,
-    title: 'Мстители: Эра Альтрона', year: 2015, runtime: '141 мин',
-    poster: '🤖',
-    summary: 'Тони Старк создаёт искусственный интеллект Альтрона для защиты Земли, но тот выходит из-под контроля и решает уничтожить человечество. Мстители объединяются с новыми героями — Алой Ведьмой и Ртутью.',
-    facts: [
-      'Пол Беттани озвучил Альтрона, а не Джеймс Спейдер.',
-      'Сцена с поднятием молота — импровизация.'
-    ],
-    rating: 4
-  },
-  {
-    id: 'antman1', phase: 'phase2', order: 12,
-    title: 'Человек-муравей', year: 2015, runtime: '117 мин',
-    poster: '🐜',
-    summary: 'Скотт Лэнг, бывший вор, получает костюм, уменьшающий его до размера муравья. Он должен помочь Хэнку Пиму остановить злодея Жёлтого Шершня.',
-    facts: [
-      'Пол Радд сам предложил идею фильма.',
-      'Это первый фильм MCU, где показана квантовая реальность.'
-    ],
-    rating: 4
-  },
-  {
-    id: 'cap3', phase: 'phase3', order: 13,
-    title: 'Первый мститель: Противостояние', year: 2016, runtime: '147 мин',
-    poster: '⚔️',
-    summary: 'Мстители разделяются на две фракции: Тони Старк за контроль ООН, Стив Роджерс против. Конфликт усиливается из-за Баки. В фильме впервые появляются Человек-паук и Чёрная Пантера.',
-    facts: [
-      'Это первый фильм MCU с участием Человека-паука (Том Холланд).',
-      'Сцена с аэропортом — одна из самых масштабных в MCU.'
-    ],
-    rating: 5
-  },
-  {
-    id: 'doctorstrange', phase: 'phase3', order: 14,
-    title: 'Доктор Стрэндж', year: 2016, runtime: '115 мин',
-    poster: '🔮',
-    summary: 'Нейрохирург Стивен Стрэндж после аварии теряет руки. Он отправляется в Камар-Тадж, где учится магии и становится защитником Земли от мистических угроз.',
-    facts: [
-      'Бенедикт Камбербэтч учился магии у профессионального иллюзиониста.',
-      'В фильме впервые показаны Камни Бесконечности (Время).'
-    ],
-    rating: 4
-  },
-  {
-    id: 'gotg2', phase: 'phase3', order: 15,
-    title: 'Стражи Галактики. Часть 2', year: 2017, runtime: '136 мин',
-    poster: '🌌',
-    summary: 'Стражи узнают, что Питер Квилл — сын небесного существа Эго. Они должны остановить его, пока он не уничтожил вселенную. Фильм исследует тему семьи.',
-    facts: [
-      'Сцена с Йонду и Квиллом — одна из самых эмоциональных в MCU.',
-      'Малыш Грут — один из самых милых персонажей.'
-    ],
-    rating: 5
-  },
-  {
-    id: 'spiderman1', phase: 'phase3', order: 16,
-    title: 'Человек-паук: Возвращение домой', year: 2017, runtime: '133 мин',
-    poster: '🕷️',
-    summary: 'Питер Паркер пытается совмещать учёбу в школе и борьбу с преступностью. Он сталкивается с Стервятником — торговцем оружием из инопланетных технологий.',
-    facts: [
-      'Том Холланд — самый молодой актёр, сыгравший Человека-паука.',
-      'Роберт Дауни-младший появляется в фильме как наставник Питера.'
-    ],
-    rating: 4
-  },
-  {
-    id: 'thor3', phase: 'phase3', order: 17,
-    title: 'Тор: Рагнарёк', year: 2017, runtime: '130 мин',
-    poster: '🔨',
-    summary: 'Тор теряет молот и попадает на планету Сакаар, где становится гладиатором. Он должен вернуться в Асгард, чтобы остановить Хелу — богиню смерти.',
-    facts: [
-      'Фильм снят в стиле 80-х с неоновыми цветами.',
-      'Крис Хемсворт назвал этот фильм своим любимым в MCU.'
-    ],
-    rating: 5
-  },
-  {
-    id: 'blackpanther', phase: 'phase3', order: 18,
-    title: 'Чёрная Пантера', year: 2018, runtime: '134 мин',
-    poster: '🐾',
-    summary: 'Т\'Чалла возвращается в Ваканду после смерти отца и становится королём. Он сталкивается с Киллмонгером, который хочет использовать технологии Ваканды для мировой революции.',
-    facts: [
-      'Это первый фильм MCU с преимущественно чёрным актёрским составом.',
-      'Фильм получил «Оскар» за лучший дизайн костюмов.'
-    ],
-    rating: 5
-  },
-  {
-    id: 'avengers3', phase: 'phase3', order: 19,
-    title: 'Мстители: Война бесконечности', year: 2018, runtime: '149 мин',
-    poster: '💎',
-    summary: 'Танос собирает Камни Бесконечности, чтобы уничтожить половину вселенной. Мстители и Стражи Галактики объединяются, но терпят поражение. Финал шокировал зрителей.',
-    facts: [
-      'Это самый длинный фильм MCU (149 мин).',
-      'Танос — один из самых проработанных злодеев в истории кино.',
-      'Фильм собрал 2 млрд долларов.'
-    ],
-    rating: 5
-  },
-  {
-    id: 'antman2', phase: 'phase3', order: 20,
-    title: 'Человек-муравей и Оса', year: 2018, runtime: '118 мин',
-    poster: '🐜',
-    summary: 'Скотт Лэнг пытается вернуться к нормальной жизни, но Хэнк Пим просит его помочь спасти Джанет ван Дайн из квантовой реальности. Фильм показывает, что произошло после «Войны бесконечности».',
-    facts: [
-      'Сцена с квантовой реальностью — ключ к «Мстителям: Финал».',
-      'Мишель Пфайффер играет Джанет ван Дайн.'
-    ],
-    rating: 4
-  },
-  {
-    id: 'captainmarvel', phase: 'phase3', order: 21,
-    title: 'Капитан Марвел', year: 2019, runtime: '124 мин',
-    poster: '⭐',
-    summary: 'Кэрол Дэнверс становится Капитаном Марвел и узнаёт правду о своей прошлой жизни. Она помогает Нику Фьюри и Скруллам. Фильм показывает, как Фьюри потерял глаз.',
-    facts: [
-      'Бри Ларсон — первая женщина-режиссёр фильма MCU.',
-      'Фильм вышел за 2 месяца до «Финала».'
-    ],
-    rating: 4
-  },
-  {
-    id: 'avengers4', phase: 'phase3', order: 22,
-    title: 'Мстители: Финал', year: 2019, runtime: '181 мин',
-    poster: '🏆',
-    summary: 'Мстители используют квантовую реальность, чтобы вернуть исчезнувших и победить Таноса. Финальная битва — самая масштабная в истории MCU. Фильм подводит итог 11 годам киновселенной.',
-    facts: [
-      'Самый длинный фильм MCU (181 мин).',
-      'Фильм собрал 2.8 млрд долларов и стал самым кассовым фильмом в истории.',
-      'Сцена с «Я — Железный человек» — импровизация Роберта Дауни-младшего.'
-    ],
-    rating: 5
-  },
-  {
-    id: 'spiderman2', phase: 'phase4', order: 23,
-    title: 'Человек-паук: Вдали от дома', year: 2019, runtime: '129 мин',
-    poster: '🕷️',
-    summary: 'Питер Паркер едет в Европу на каникулы, но его преследует Мистерио — иллюзионист из другой вселенной. Фильм показывает последствия «Финала».',
-    facts: [
-      'Сцена с Мистерио в иллюзии — одна из самых визуально сложных.',
-      'Фильм вышел после «Финала» и является его эпилогом.'
-    ],
-    rating: 4
-  },
-  {
-    id: 'wandavision', phase: 'phase4', order: 24,
-    title: 'ВандаВижен (сериал)', year: 2021, runtime: '6 эпизодов',
-    poster: '🔮',
-    summary: 'Ванда и Вижен живут в идеализированном городке, но реальность оказывается иллюзией. Ванда переживает горе и становится Алой Ведьмой.',
-    facts: [
-      'Сериал снят в стиле разных эпох телевидения.',
-      'Это первый сериал MCU, который напрямую влияет на кино.'
-    ],
-    rating: 5
-  },
-  {
-    id: 'falcon', phase: 'phase4', order: 25,
-    title: 'Соколиный глаз (сериал)', year: 2021, runtime: '6 эпизодов',
-    poster: '🏹',
-    summary: 'Клинт Бартон после «Финала» хочет вернуться к семье, но прошлое напоминает о себе. Он объединяется с Кей
+  { id:'ironman1', phase:'phase1', order:1, title:'Железный человек', year:2008, runtime:'126 мин', poster:'🦾',
+    summary:'Тони Старк попадает в плен и создаёт броню, становясь Железным человеком. С этого фильма началась киновселенная Marvel.',
+    facts:['Роберт Дауни-младший импровизировал почти все реплики.','Броня Марк I весила около 40 кг.','Собрал более 585 млн долларов.'], rating:5 },
+  { id:'hulk', phase:'phase1', order:2, title:'Невероятный Халк', year:2008, runtime:'112 мин', poster:'💚',
+    summary:'Брюс Бэннер ищет лекарство от превращения в Халка, а армия его преследует.',
+    facts:['Эдвард Нортон сам переписал сценарий.','Единственный фильм MCU, где Халка играет Нортон.'], rating:3 },
+  { id:'ironman2', phase:'phase1', order:3, title:'Железный человек 2', year:2010, runtime:'124 мин', poster:'🦾',
+    summary:'Тони Старк раскрывает личность, но здоровье ухудшается. Появляется Иван Ванко и Чёрная Вдова.',
+    facts:['Скарлетт Йоханссон сама выполнила большинство трюков.','Первый фильм MCU с Ником Фьюри.'], rating:4 },
+  { id:'thor1', phase:'phase1', order:4, title:'Тор', year:2011, runtime:'115 мин', poster:'🔨',
+    summary:'Тор изгнан на Землю и должен доказать, что достоин молота, пока Локи готовит захват Асгарда.',
+    facts:['Крис Хемсворт набрал 9 кг мышц.','Натали Портман играет Джейн Фостер.'], rating:4 },
+  { id:'cap1', phase:'phase1', order:5, title:'Первый мститель', year:2011, runtime:'124 мин', poster:'🛡️',
+    summary:'Стив Роджерс становится суперсолдатом и сражается с Красным Черепом.',
+    facts:['Крис Эванс подписал контракт на 9 фильмов.','Сцена «Я могу так весь день» — импровизация.'], rating:4 },
+  { id:'avengers1', phase:'phase1', order:6, title:'Мстители', year:2012, runtime:'143 мин', poster:'🦸',
+    summary:'Ник Фьюри собирает команду супергероев против Локи. Первое масштабное объединение.',
+    facts:['Собрал 1.5 млрд долларов.','Сцена с шаурмой — импровизация.'], rating:5 },
+  { id:'ironman3', phase:'phase2', order:7, title:'Железный человек 3', year:2013, runtime:'130 мин', poster:'🦾',
+    summary:'Тони Старк страдает от панических атак, а Мандарин разрушает его дом.',
+    facts:['Первый фильм MCU после «Мстителей».','Сцена с мальчиком Харли — импровизация.'], rating:4 },
+  { id:'thor2', phase:'phase2', order:8, title:'Тор 2: Царство тьмы', year:2013, runtime:'112 мин', poster:'🔨',
+    summary:'Тор объединяется с Локи против тёмного эльфа Малекита.',
+    facts:['Самый короткий фильм MCU (112 мин).'], rating:3 },
+  { id:'cap2', phase:'phase2', order:9, title:'Первый мститель: Другая война', year:2014, runtime:'136 мин', poster:'🛡️',
+    summary:'Стив узнаёт, что Щ.И.Т. захвачен «Гидрой», и сражается с Зимним Солдатом.',
+    facts:['Первый фильм MCU с политической драмой.','Сцена в лифте — одна из лучших.'], rating:5 },
+  { id:'gotg1', phase:'phase2', order:10, title:'Стражи Галактики', year:2014, runtime:'121 мин', poster:'🌌',
+    summary:'Питер Квилл и команда не дают Ронану заполучить Камень Бесконечности.',
+    facts:['Грут озвучен Вин Дизелем.','Саундтрек 70-х стал хитом.'], rating:5 },
+  { id:'avengers2', phase:'phase2', order:11, title:'Мстители: Эра Альтрона', year:2015, runtime:'141 мин', poster:'🤖',
+    summary:'Альтрон выходит из-под контроля и решает уничтожить человечество.',
+    facts:['Пол Беттани озвучил Альтрона.','Сцена с поднятием молота — импровизация.'], rating:4 },
+  { id:'antman1', phase:'phase2', order:12, title:'Человек-муравей', year:2015, runtime:'117 мин', poster:'🐜',
+    summary:'Скотт Лэнг получает костюм, уменьшающий до размера муравья.',
+    facts:['Пол Радд предложил идею фильма.','Первый фильм MCU с квантовой реальностью.'], rating:4 },
+  { id:'cap3', phase:'phase3', order:13, title:'Первый мститель: Противостояние', year:2016, runtime:'147 мин', poster:'⚔️',
+    summary:'Мстители разделяются на две фракции из-за контроля ООН и Баки.',
+    facts:['Первый фильм с Человеком-пауком (Том Холланд).','Битва в аэропорту — одна из самых масштабных.'], rating:5 },
+  { id:'doctorstrange', phase:'phase3', order:14, title:'Доктор Стрэндж', year:2016, runtime:'115 мин', poster:'🔮',
+    summary:'Нейрохирург теряет руки и учится магии в Камар-Тадже.',
+    facts:['Камбербэтч учился магии у иллюзиониста.','Впервые показан Камень Времени.'], rating:4 },
+  { id:'gotg2', phase:'phase3', order:15, title:'Стражи Галактики. Часть 2', year:2017, runtime:'136 мин', poster:'🌌',
+    summary:'Стражи узнают, что Квилл — сын Эго, и должны его остановить.',
+    facts:['Сцена с Йонду — одна из самых эмоциональных.','Малыш Грут — самый милый персонаж.'], rating:5 },
+  { id:'spiderman1', phase:'phase3', order:16, title:'Человек-паук: Возвращение домой', year:2017, runtime:'133 мин', poster:'🕷️',
+    summary:'Питер Паркер совмещает школу и борьбу со Стервятником.',
+    facts:['Том Холланд — самый молодой Человек-паук.','Дауни-младший — наставник Питера.'], rating:4 },
+  { id:'thor3', phase:'phase3', order:17, title:'Тор: Рагнарёк', year:2017, runtime:'130 мин', poster:'🔨',
+    summary:'Тор попадает на Сакаар и должен остановить Хелу.',
+    facts:['Фильм в стиле 80-х.','Любимый фильм Криса Хемсворта в MCU.'], rating:5 },
+  { id:'blackpanther', phase:'phase3', order:18, title:'Чёрная Пантера', year:2018, runtime:'134 мин', poster:'🐾',
+    summary:'Т\'Чалла становится королём Ваканды и сталкивается с Киллмонгером.',
+    facts:['Первый фильм MCU с преимущественно чёрным составом.','Оскар за костюмы.'], rating:5 },
+  { id:'avengers3', phase:'phase3', order:19, title:'Мстители: Война бесконечности', year:2018, runtime:'149 мин', poster:'💎',
+    summary:'Танос собирает Камни Бесконечности и уничтожает половину вселенной.',
+    facts:['Самый длинный фильм MCU (149 мин).','Собрал 2 млрд долларов.'], rating:5 },
+  { id:'antman2', phase:'phase3', order:20, title:'Человек-муравей и Оса', year:2018, runtime:'118 мин', poster:'🐜',
+    summary:'Скотт помогает спасти Джанет из квантовой реальности.',
+    facts:['Ключ к «Мстителям: Финал».','Мишель Пфайффер играет Джанет.'], rating:4 },
+  { id:'captainmarvel', phase:'phase3', order:21, title:'Капитан Марвел', year:2019, runtime:'124 мин', poster:'⭐',
+    summary:'Кэрол Дэнверс становится Капитаном Марвел и помогает Фьюри.',
+    facts:['Бри Ларсон — первая женщина-режиссёр MCU.','Вышел за 2 месяца до «Финала».'], rating:4 },
+  { id:'avengers4', phase:'phase3', order:22, title:'Мстители: Финал', year:2019, runtime:'181 мин', poster:'🏆',
+    summary:'Мстители возвращают исчезнувших и побеждают Таноса.',
+    facts:['Самый длинный фильм MCU (181 мин).','Собрал 2.8 млрд долларов.','«Я — Железный человек» — импровизация.'], rating:5 },
+  { id:'spiderman2', phase:'phase4', order:23, title:'Человек-паук: Вдали от дома', year:2019, runtime:'129 мин', poster:'🕷️',
+    summary:'Питер едет в Европу и сталкивается с Мистерио.',
+    facts:['Сцена с иллюзией — одна из самых сложных.','Эпилог «Финала».'], rating:4 },
+  { id:'wandavision', phase:'phase4', order:24, title:'ВандаВижен (сериал)', year:2021, runtime:'6 эпизодов', poster:'🔮',
+    summary:'Ванда и Вижен живут в иллюзии, а Ванда становится Алой Ведьмой.',
+    facts:['Снят в стиле разных эпох ТВ.','Первый сериал MCU, влияющий на кино.'], rating:5 },
+  { id:'falcon', phase:'phase4', order:25, title:'Соколиный глаз (сериал)', year:2021, runtime:'6 эпизодов', poster:'🏹',
+    summary:'Клинт Бартон объединяется с Кейт Бишоп.',
+    facts:['Знакомит с Кейт Бишоп.','Впервые показана Эхо.'], rating:4 },
+  { id:'loki', phase:'phase4', order:26, title:'Локи (сериал)', year:2021, runtime:'6 эпизодов', poster:'🐍',
+    summary:'Локи попадает в УВИ и открывает Мультивселенную.',
+    facts:['Объясняет, что такое Мультивселенная.','Хиддлстон играл Локи во всех фильмах.'], rating:5 },
+  { id:'blackwidow', phase:'phase4', order:27, title:'Чёрная Вдова', year:2021, runtime:'134 мин', poster:'🕸️',
+    summary:'Наташа встречает свою «семью» и вспоминает прошлое.',
+    facts:['Последний фильм Скарлетт Йоханссон.','Флоренс Пью — будущая Чёрная Вдова.'], rating:4 },
+  { id:'shangchi', phase:'phase4', order:28, title:'Шан-Чи и легенда десяти колец', year:2021, runtime:'132 мин', poster:'🐉',
+    summary:'Шан-Чи противостоит отцу и принимает прошлое.',
+    facts:['Первый фильм MCU с азиатским составом.','Бюджет 150 млн долларов.'], rating:4 },
+  { id:'eternals', phase:'phase4', order:29, title:'Вечные', year:2021, runtime:'156 мин', poster:'✨',
+    summary:'Вечные выходят из тени, чтобы защитить Землю от Девиантов.',
+    facts:['Самый длинный фильм Фазы 4.','Режиссёр — Хлоя Чжао.'], rating:3 },
+  { id:'spiderman3', phase:'phase4', order:30, title:'Человек-паук: Нет пути домой', year:2021, runtime:'148 мин', poster:'🕷️',
+    summary:'Заклинание Стрэнджа идёт не так, и в мир проникают злодеи из других вселенных.',
+    facts:['Появляются Тоби Магуайр и Эндрю Гарфилд.','Собрал 1.9 млрд долларов.'], rating:5 }
+];
+
+const STORAGE_KEY = 'avengers_guide_v2';
+const isShared = JSONBIN_CONFIG.binId && JSONBIN_CONFIG.masterKey;
+let state = {};
+let currentMovieId = null;
+
+// ============ РАБОТА С ХРАНИЛИЩЕМ ============
+async function loadLocalState() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {}; } catch(e) { return {}; }
+}
+
+function saveLocalState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch(e) {}
+}
+
+async function loadSharedState() {
+  if (!isShared) return null;
+  try {
+    const res = await fetch(`https://api.jsonbin.io/v3/b/${JSONBIN_CONFIG.binId}/latest`, {
+      headers: { 'X-Master-Key': JSONBIN_CONFIG.masterKey }
+    });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    return data.record || {};
+  } catch(e) {
+    console.error('Не удалось загрузить общие данные:', e);
+    return null;
+  }
+}
+
+async function saveSharedState() {
+  if (!isShared) return;
+  try {
+    await fetch(`https://api.jsonbin.io/v3/b/${JSONBIN_CONFIG.binId}`, {
+      method: 'PUT',
+      headers: {
+        'X-Master-Key': JSONBIN_CONFIG.masterKey,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(state)
+    });
+  } catch(e) {
+    console.error('Не удалось сохранить общие данные:', e);
+  }
+}
+
+function saveAll() {
+  saveLocalState();
+  saveSharedState();
+}
+
+// ============ СОСТОЯНИЕ ФИЛЬМА ============
+function getMovieState(id) {
+  if (!state[id]) state[id] = { rating: null, comments: [] };
+  return state[id];
+}
+
+function getLink(id) {
+  const ms = getMovieState(id);
+  return ms.link || RUTUBE_EMBEDS[id] || null;
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+// ============ РЕНДЕР СПИСКА ============
+const listEl = document.getElementById('movie-list');
+
+function render() {
+  listEl.innerHTML = '';
+  movies.forEach(m => {
+    const ms = getMovieState(m.id);
+    const rating = ms.rating !== null ? ms.rating : m.rating;
+    const comments = ms.comments || [];
+    const hasLink = !!getLink(m.id);
+    const card = document.createElement('div');
+    card.className = 'movie';
+    card.dataset.phase = m.phase;
+    card.dataset.id = m.id;
+    card.innerHTML = `
+      <div class="movie-header">
+        <div onclick="toggleMovie('${m.id}')" style="flex:1;cursor:pointer">
+          <div class="movie-title">
+            <span class="order">${m.order}</span>${m.title}
+            <span class="badge">${m.year}</span>
+            ${hasLink ? '<span class="link-badge">🎬 ссылка есть</span>' : ''}
+          </div>
+          <div class="movie-meta">${m.runtime}</div>
+        </div>
+        <button class="btn-play-card" onclick="openPlayer('${m.id}')">▶ Смотреть</button>
+      </div>
+      <div class="movie-body">
+        <div class="summary"><b>📖 Краткий пересказ:</b><br>${m.summary}</div>
+        <div class="facts"><b>🎬 Факты:</b><ul>${m.facts.map(f => `<li>${f}</li>`).join('')}</ul></div>
+        <div class="rating-box">
+          <span class="score-label">Оценка:</span>
+          <span class="stars" data-id="${m.id}">
+            ${[1,2,3,4,5].map(i => `<span class="star ${i <= rating ? 'active' : ''}" data-star="${i}">★</span>`).join('')}
+          </span>
+          <span class="score-label">(${rating}/5)</span>
+        </div>
+        <div class="comments-box">
+          <h4>💬 Комментарии (${comments.length})</h4>
+          <div>
+            ${comments.map(c => `<div class="comment-item"><b>${escapeHtml(c.author)}:</b> ${escapeHtml(c.text)}</div>`).join('') || '<div style="color:#666;font-size:.85em">Пока нет комментариев. Напиши «да» и поставь звёздочку!</div>'}
+          </div>
+          <div class="comment-form">
+            <input type="text" id="author-${m.id}" placeholder="Имя" value="Зритель">
+            <input type="text" id="text-${m.id}" placeholder="Напиши «да» и оценку...">
+            <button onclick="addComment('${m.id}')">Отправить</button>
+          </div>
+        </div>
+      </div>
+    `;
+    listEl.appendChild(card);
+  });
+
+  document.querySelectorAll('.stars').forEach(starsEl => {
+    starsEl.addEventListener('click', e => {
+      const star = e.target.closest('.star');
+      if (!star) return;
+      const id = starsEl.dataset.id;
+      getMovieState(id).rating = +star.dataset.star;
+      saveAll();
+      render();
+      const card = document.querySelector(`.movie[data-id="${id}"]`);
+      if (card) card.classList.add('open');
+    });
+  });
+}
+
+function toggleMovie(id) {
+  const card = document.querySelector(`.movie[data-id="${id}"]`);
+  if (card) card.classList.toggle('open');
+}
+
+function addComment(id) {
+  const authorEl = document.getElementById(`author-${id}`);
+  const textEl = document.getElementById(`text-${id}`);
+  const text = textEl.value.trim();
+  if (!text) return;
+  const author = authorEl.value.trim() || 'Аноним';
+  getMovieState(id).comments.push({ author, text });
+  saveAll();
+  render();
+  const card = document.querySelector(`.movie[data-id="${id}"]`);
+  if (card) card.classList.add('open');
+}
+
+function filterMovies(phase) {
+  document.querySelectorAll('.controls button').forEach(b => b.classList.remove('active'));
+  const btn = document.getElementById('btn-' + phase);
+  if (btn) btn.classList.add('active');
+  document.querySelectorAll('.movie').forEach(card => {
+    card.classList.toggle('hidden', !(phase === 'all' || card.dataset.phase === phase));
+  });
+}
+
+let allOpen = false;
+function toggleAll() {
+  allOpen = !allOpen;
+  document.querySelectorAll('.movie').forEach(card => card.classList.toggle('open', allOpen));
+  document.getElementById('btn-toggle').textContent = allOpen ? 'Свернуть все' : 'Развернуть все';
+}
+
+// ============ ПЛЕЕР ============
+function fillSelect() {
+  const sel = document.getElementById('movie-select');
+  movies.forEach(m => {
+    const opt = document.createElement('option');
+    opt.value = m.id;
+    opt.textContent = `${m.order}. ${m.title} (${m.year})`;
+    sel.appendChild(opt);
+  });
+}
+
+function openPlayerFromSelect() {
+  const id = document.getElementById('movie-select').value;
+  if (!id) { alert('Сначала выбери фильм из списка!'); return; }
+  openPlayer(id);
+}
+
+function openPlayer(id) {
+  const m = movies.find(x => x.id === id);
+  if (!m) return;
+  currentMovieId = id;
+
+  document.getElementById('player-title').textContent = `${m.order}. ${m.title} (${m.year})`;
+  document.getElementById('player-poster').textContent = m.poster || '🎬';
+
+  const container = document.getElementById('video-container');
+  const sourceBox = document.getElementById('video-source-box');
+  const hint = document.getElementById('video-hint');
+  const link = getLink(id);
+
+  if (link) {
+    container.innerHTML = `<iframe src="${link}" allowfullscreen allow="autoplay; encrypted-media; fullscreen; picture-in-picture"></iframe>`;
+    sourceBox.style.display = 'none';
+    hint.textContent = '✅ Ссылка уже есть (общая для всех пользователей). Плеер загружен.';
+  } else {
+    container.innerHTML = `
+      <div class="video-placeholder">
+        <div class="icon">🎥</div>
+        <div>Вставь ссылку на видео Rutube (или VK/YouTube) ниже и нажми «Загрузить»</div>
+      </div>`;
+    sourceBox.style.display = 'flex';
+    hint.textContent = '💡 Вставь ссылку — она сохранится для всех пользователей навсегда.';
+    document.getElementById('video-url').value = '';
+  }
+
+  document.getElementById('player-info').innerHTML = `
+    <div class="summary"><b>📖 Краткий пересказ:</b><br>${m.summary}</div>
+    <div class="facts"><b>🎬 Факты:</b><ul>${m.facts.map(f => `<li>${f}</li>`).join('')}</ul></div>
+  `;
+
+  const section = document.getElementById('player-section');
+  section.classList.add('active');
+  section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function closePlayer() {
+  document.getElementById('player-section').classList.remove('active');
+  document.getElementById('video-container').innerHTML = `
+    <div class="video-placeholder">
+      <div class="icon">🎥</div>
+      <div>Плеер закрыт</div>
+    </div>`;
+  document.getElementById('video-source-box').style.display = 'flex';
+  currentMovieId = null;
+}
+
+function loadVideo() {
+  const url = document.getElementById('video-url').value.trim();
+  if (!url) { alert('Вставь ссылку на видео!'); return; }
+  const container = document.getElementById('video-container');
+  let embed = url;
+
+  // YouTube
+  const yt = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+  if (yt) embed = `https://www.youtube.com/embed/${yt[1]}`;
+
+  // Rutube
+  const rt = url.match(/rutube\.ru\/(?:video|play\/embed)\/([a-zA-Z0-9]+)/);
+  if (rt) embed = `https://rutube.ru/play/embed/${rt[1]}`;
+
+  // VK Video
+  const vk = url.match(/vk\.com\/video(-?\d+)_(\d+)/);
+  if (vk) embed = `https://vk.com/video_ext.php?oid=${vk[1]}&id=${vk[2]}&hd=2`;
+
+  const isIframe = /youtube\.com\/embed|rutube\.ru\/play\/embed|vk\.com\/video_ext/.test(embed);
+  container.innerHTML = isIframe
+    ? `<iframe src="${embed}" allowfullscreen allow="autoplay; encrypted-media; fullscreen; picture-in-picture"></iframe>`
+    : `<video controls autoplay src="${embed}"></video>`;
+
+  // Сохраняем ссылку для всех пользователей
+  if (currentMovieId && isIframe) {
+    getMovieState(currentMovieId).link = embed;
+    saveAll();
+    document.getElementById('video-hint').textContent =
+      isShared ? '✅ Ссылка сохранена для всех пользователей!' : '✅ Ссылка сохранена локально (настрой JSONBin для общих ссылок).';
+  }
+}
+
+// ============ СТАРТ ============
+async function initApp() {
+  const statusEl = document.getElementById('sync-status');
+
+  // Загружаем локальные данные
+  state = await loadLocalState();
+
+  // Загружаем общие
+  if (isShared) {
+    statusEl.textContent = '🔄 Загрузка общих данных...';
+    const shared = await loadSharedState();
+    if (shared) {
+      // Общие данные имеют приоритет
+      for (const key in shared) {
+        if (!state[key]) state[key] = shared[key];
+        else state[key] = { ...state[key], ...shared[key] };
+      }
+      statusEl.textContent = '✅ Общие данные загружены. Изменения видны всем пользователям.';
+      statusEl.classList.add('ok');
+    } else {
+      statusEl.textContent = '⚠️ Не удалось загрузить общие данные. Работаем локально.';
+      statusEl.classList.add('err');
+    }
+  } else {
+    statusEl.textContent = '💾 Локальный режим (настрой JSONBin в коде для общих ссылок).';
+  }
+
+  fillSelect();
+  render();
+}
+
+initApp();
+</script>
+</body>
+</html>
